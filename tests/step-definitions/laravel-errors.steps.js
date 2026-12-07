@@ -24,6 +24,7 @@ const {
   STATUS_TEXTS,
   documentStatus,
   errorDialog,
+  backgroundAnswer,
 } = require('./laravel-helpers');
 
 /** What the page on screen says about itself: its status, title, main heading and text. */
@@ -36,13 +37,30 @@ async function pageSummary(world) {
 }
 
 /**
+ * The error page an app put in place of the page on screen, without a
+ * navigation: a single-page app that answers a background request (a form
+ * sent the app's way) with its own error page shows it as the page, while
+ * the document keeps the status of the page it replaced. The page shows the
+ * code first; the status is the one of the newest background answer with
+ * that code, or none.
+ */
+async function swappedErrorPage(world) {
+  const summary = await pageSummary(world);
+  const code = (summary.heading.match(/^(\d{3})\b/) || summary.text.match(/^(\d{3})\b/) || [])[1];
+  if (!code || String(summary.status) === code) return null;
+  const answer = backgroundAnswer(world, Number(code));
+  return answer ? { ...summary, status: answer.status } : null;
+}
+
+/**
  * Assert that the browser shows the error page of a status: the page answered
  * with that status, and it shows the code (and, for the statuses the framework
  * names, the status text: "Not Found", "Page Expired", "Server Error",
  * "Service Unavailable"). An app with error pages of its own passes as long as
  * they print the code. On the single-page kits a form that gets an error page
- * for an answer shows it in a dialog over the page: the step reads that dialog
- * and the status of the answer it holds.
+ * for an answer shows it in a dialog over the page, or, where the app answers
+ * with an error page of its own, in place of the page: the step reads that
+ * dialog or page and the status of the background answer it holds.
  *
  * Example #1: Then I should see the 404 error page
  * Example #2: Then I should see the 403 error page
@@ -58,7 +76,7 @@ Then(/^(I |we )*should( not)* see the (\d{3}) error page$/, async function (pron
   const showsIn = (s) => !!s && s.status === wanted && (s.heading.includes(code) || s.text.includes(code)) && (!name || s.text.includes(name) || s.title.includes(name));
   for (;;) {
     summary = await pageSummary(this);
-    const shows = showsIn(summary) || showsIn(await errorDialog(this));
+    const shows = showsIn(summary) || showsIn(await errorDialog(this)) || showsIn(await swappedErrorPage(this));
     if (notCase ? !shows : shows) return;
     if (notCase || Date.now() > deadline) break;
     await this.page.waitForTimeout(200);
