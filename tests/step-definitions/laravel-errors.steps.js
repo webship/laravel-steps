@@ -102,7 +102,10 @@ async function debugSigns(world) {
     const exception = headings.find((h) => /\b[A-Z][A-Za-z]*(?:Exception|Error)\b/.test(h) && !/^\d{3}\b/.test(h));
     if (exception) signs.push(`the exception class "${exception}"`);
     if (/\b(?:Exception|Stack) trace\b/i.test(text)) signs.push('an exception trace');
-    const file = text.match(/[\w./-]+\.php:\d+/);
+    // The debug page of the newer editions names a panic and where it happened (Go, Rust).
+    const panic = headings.find((h) => /^Panic location$/i.test(h) || /::Panic$|\bPanicError$/.test(h));
+    if (panic) signs.push(`the panic "${panic}"`);
+    const file = text.match(/[\w./-]+\.(?:php|go|rs):\d+/);
     if (file) signs.push(`a source file "${file[0]}"`);
     const runtime = text.match(/\bPHP \d+\.\d+(?:\.\d+)?\b/);
     if (runtime) signs.push(`the runtime version "${runtime[0]}"`);
