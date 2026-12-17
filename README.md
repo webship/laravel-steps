@@ -2,6 +2,10 @@
 
 # laravel-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/laravel-steps) · [GitHub](https://github.com/webship/laravel-steps) · [Issues](https://github.com/webship/laravel-steps/issues) · [Releases](https://github.com/webship/laravel-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/laravel-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Cucumber step definitions for testing Laravel apps with
 [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser automation
 harness built on Playwright and Cucumber-js.
@@ -161,8 +165,12 @@ Not tested: completing a registration (the suite never creates an account), veri
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/laravel-steps
+npm install --save-dev webship-js @webship-js/laravel-steps
 ```
+
+Then add its steps to `cucumber.js`, after those of webship-js, as in [From nothing to a green run](#from-nothing-to-a-green-run).
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-laravel`](https://webship.co/docs/webship-workspace/1.0.x/plugins/laravel) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-laravel#install).
 
 ## Quick start
 
@@ -274,6 +282,17 @@ accessibility violations`): this pack adds only what the app decides.
 - **Failures say what was found.** `Expected the error "Unknown account." under
   the "Email address" field. It shows: "These credentials do not match our
   records."` with a hint on where to look.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Laravel (the build makes them with its own tools).
+
+| User | Role in Laravel | What they can do |
+| --- | --- | --- |
+| `member` | verified email | Dashboard, settings |
+| `unverified` | unverified email | Kept on the verification notice |
+
+Roles as Laravel documents them: https://laravel.com/docs/starter-kits
 
 ## Accounts
 
